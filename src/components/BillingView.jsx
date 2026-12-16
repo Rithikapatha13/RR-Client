@@ -10,11 +10,13 @@ import {
   Sparkles,
   Check,
   X,
+  Camera,
 } from 'lucide-react';
 import { formatCurrency, getCategoryBadgeClass } from '../utils';
 import { CategoryIcon3D, CATEGORY_ICONS } from './BrandAssets';
+import ScanBookView from './ScanBookView';
 
-export default function BillingView({ db, onCreateSale, notify }) {
+export default function BillingView({ db, onCreateSale, onUpdateStoreInfo, notify }) {
   const cur = db.storeInfo?.currency || '₹';
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -31,6 +33,7 @@ export default function BillingView({ db, onCreateSale, notify }) {
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [mobileBillOpen, setMobileBillOpen] = useState(false);
+  const [scanModalOpen, setScanModalOpen] = useState(false);
 
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -158,15 +161,25 @@ export default function BillingView({ db, onCreateSale, notify }) {
               Tap any item to add it to the customer's bill.
             </p>
           </div>
-          <div className="relative w-full sm:w-64">
-            <Search className="w-4 h-4 text-[#8A7A80] absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search item or SKU..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-white border border-[#E5D5D0] text-sm focus:outline-none focus:border-[#7A2E4D]"
-            />
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={() => setScanModalOpen(true)}
+              className="btn-3d-primary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-white text-xs font-semibold whitespace-nowrap cursor-pointer shrink-0"
+            >
+              <Camera className="w-4 h-4" />
+              Scan Sales Book
+            </button>
+            <div className="relative flex-1 sm:w-56">
+              <Search className="w-4 h-4 text-[#8A7A80] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search item or SKU..."
+                className="w-full pl-9 pr-3 py-2 rounded-xl bg-white border border-[#E5D5D0] text-sm focus:outline-none focus:border-[#7A2E4D]"
+              />
+            </div>
           </div>
         </div>
 
@@ -517,6 +530,38 @@ export default function BillingView({ db, onCreateSale, notify }) {
               View Bill
             </span>
           </button>
+        </div>
+      )}
+      {/* Scan Sales Book Popup Modal */}
+      {scanModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-3 sm:p-5">
+          <div className="bg-[#FAF7F5] rounded-3xl shadow-2xl max-w-4xl w-full max-h-[92vh] overflow-hidden flex flex-col border border-[#EFE4DF]">
+            <div className="px-5 py-3.5 bg-white border-b border-[#EFE4DF] flex items-center justify-between shrink-0">
+              <div className="flex items-center gap-2 text-[#7A2E4D] font-semibold text-sm">
+                <Camera className="w-4 h-4" />
+                <span>Scan Sales Book (End-of-Day Photo)</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setScanModalOpen(false)}
+                className="p-1.5 rounded-lg text-[#7A6B70] hover:bg-[#EFE6E2] cursor-pointer"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-4 sm:p-5 overflow-y-auto">
+              <ScanBookView
+                db={db}
+                onCreateSale={async (payload) => {
+                  await onCreateSale(payload);
+                  setScanModalOpen(false);
+                }}
+                onUpdateStoreInfo={onUpdateStoreInfo}
+                notify={notify}
+              />
+            </div>
+          </div>
         </div>
       )}
     </div>

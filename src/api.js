@@ -39,6 +39,8 @@ export const api = {
   paySupplier: (payload) => request('/suppliers/pay', { method: 'POST', body: JSON.stringify(payload) }),
   saveDailyClosing: (payload) =>
     request('/daily-closings', { method: 'POST', body: JSON.stringify(payload) }),
+  scanSalesBook: (payload) =>
+    request('/scan-sales-book', { method: 'POST', body: JSON.stringify(payload) }),
 
   resetData: () => request('/reset-data', { method: 'POST' }),
 };

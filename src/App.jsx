@@ -366,10 +366,16 @@ export default function App() {
               db={db}
               onNavigate={setActiveTab}
               onViewReceipt={setActiveReceipt}
+              notify={notify}
             />
           )}
           {activeTab === 'billing' && (
-            <BillingView db={db} onCreateSale={handleCreateSale} notify={notify} />
+            <BillingView
+              db={db}
+              onCreateSale={handleCreateSale}
+              onUpdateStoreInfo={handleUpdateStoreInfo}
+              notify={notify}
+            />
           )}
           {activeTab === 'stock-in' && (
             <StockInView

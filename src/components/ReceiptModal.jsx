@@ -12,6 +12,7 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { formatCurrency, formatDateTime } from '../utils';
+import { generateReceiptPngBlob } from '../utils/receiptImage';
 
 export default function ReceiptModal({
   sale,
@@ -104,40 +105,53 @@ export default function ReceiptModal({
     }
   };
 
-  const handleShareWhatsApp = () => {
-    const lines = [
-      `*${storeInfo?.name || 'RR FASHIONS'}*`,
-      storeInfo?.address ? `${storeInfo.address}` : '',
-      `------------------------------`,
-      `Bill No: *${sale.invoiceNo}*`,
-      `Date: ${formatDateTime(sale.date)}`,
-      `Customer: ${sale.customerName}`,
-      `------------------------------`,
-      ...sale.items.map(
-        (i, idx) =>
-          `${idx + 1}. ${i.name} (x${i.qty}) — ${formatCurrency(i.total, cur)}`
-      ),
-      `------------------------------`,
-      `Subtotal: ${formatCurrency(sale.subtotal, cur)}`,
-      sale.discount > 0 ? `Discount: - ${formatCurrency(sale.discount, cur)}` : '',
-      sale.taxAmount > 0
-        ? `Tax (${sale.taxPercent}%): + ${formatCurrency(sale.taxAmount, cur)}`
-        : '',
-      `*Total: ${formatCurrency(sale.grandTotal, cur)}*`,
-      sale.balanceDue > 0
-        ? `Paid: ${formatCurrency(sale.amountPaid || 0, cur)} | *Balance Due (Udhaar): ${formatCurrency(sale.balanceDue, cur)}*`
-        : `Paid via ${sale.paymentMode}`,
-      `------------------------------`,
-      `Thank you for shopping at ${storeInfo?.name || 'RR FASHIONS'}!`,
-    ].filter(Boolean);
+  const handleShareWhatsApp = async () => {
+    try {
+      const blob = await generateReceiptPngBlob(sale, storeInfo);
+      const fileName = `${(storeInfo?.name || 'RR-FASHIONS').replace(/\s+/g, '-')}-${sale.invoiceNo}.png`;
+      const file = new File([blob], fileName, { type: 'image/png' });
 
-    const text = encodeURIComponent(lines.join('\n'));
-    const digits = String(sale.customerPhone || '').replace(/\D/g, '');
-    const waPhone = digits.length === 10 ? `91${digits}` : digits;
-    const url = waPhone
-      ? `https://wa.me/${waPhone}?text=${text}`
-      : `https://wa.me/?text=${text}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
+      // 1. Mobile: Native Share Sheet (pick WhatsApp -> sends the exact Receipt Image!)
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          title: `${storeInfo?.name || 'RR FASHIONS'} — Bill ${sale.invoiceNo}`,
+          files: [file],
+        });
+        return;
+      }
+
+      // 2. Desktop: Copy Receipt Image to clipboard + download PNG + open customer WhatsApp chat
+      let copied = false;
+      if (navigator.clipboard && window.ClipboardItem) {
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          copied = true;
+        } catch {
+          copied = false;
+        }
+      }
+
+      // Also download the PNG so they always have it handy
+      const urlObj = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = urlObj;
+      a.download = fileName;
+      a.click();
+      URL.revokeObjectURL(urlObj);
+
+      const digits = String(sale.customerPhone || '').replace(/\D/g, '');
+      const waPhone = digits.length === 10 ? `91${digits}` : digits;
+      const waUrl = waPhone ? `https://wa.me/${waPhone}` : 'https://web.whatsapp.com/';
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+
+      if (copied) {
+        alert(
+          'Receipt image copied & downloaded! Just press Ctrl + V in the WhatsApp chat to send the receipt image.'
+        );
+      }
+    } catch (err) {
+      console.error('Failed to share receipt image:', err);
+    }
   };
 
   return (
