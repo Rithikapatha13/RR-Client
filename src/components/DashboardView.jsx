@@ -10,6 +10,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { formatCurrency, formatDateTime, isToday, getCategoryBadgeClass } from '../utils';
+import { Icon3D, CategoryIcon3D } from './BrandAssets';
 
 export default function DashboardView({ db, onNavigate, onViewReceipt }) {
   const cur = db.storeInfo?.currency || '₹';
@@ -28,26 +29,29 @@ export default function DashboardView({ db, onNavigate, onViewReceipt }) {
   return (
     <div className="space-y-6">
       {/* Header & Quick Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="card-3d rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white via-white to-[#FDF2F6]">
         <div>
-          <h1 className="font-display text-2xl font-bold text-[#2A1F24]">
-            Welcome back to {db.storeInfo?.name || 'Your Store'}
+          <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-[#7A2E4D] bg-[#FAF2F5] px-2.5 py-1 rounded-full mb-2">
+            Store Overview
+          </span>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#2A1F24]">
+            Welcome to {db.storeInfo?.name || 'RR FASHIONS'}
           </h1>
-          <p className="text-sm text-[#7A6B70] mt-0.5">
-            Here is today's snapshot of your billing, stock, and accounts.
+          <p className="text-sm text-[#7A6B70] mt-1">
+            Track today's billing, stock alerts, and accounts at a glance.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2.5">
+        <div className="flex flex-wrap gap-2.5 shrink-0">
           <button
             onClick={() => onNavigate('billing')}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#7A2E4D] text-white text-sm font-medium shadow-xs hover:bg-[#62223C] transition cursor-pointer"
+            className="btn-3d-primary inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-semibold cursor-pointer"
           >
             <Receipt className="w-4 h-4" />
             New Customer Bill
           </button>
           <button
             onClick={() => onNavigate('stock-in')}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-[#7A2E4D] border border-[#E5D5D0] text-sm font-medium hover:bg-[#FDF6F4] transition cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-[#7A2E4D] border border-[#E5D5D0] text-sm font-semibold hover:bg-[#FDF6F4] transition cursor-pointer shadow-2xs"
           >
             <PackagePlus className="w-4 h-4" />
             Add Bought Stock
@@ -55,16 +59,14 @@ export default function DashboardView({ db, onNavigate, onViewReceipt }) {
         </div>
       </div>
 
-      {/* KPI Cards */}
+      {/* KPI Cards with 3D Glossy Icons */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl p-5 border border-[#EFE6E2] shadow-2xs">
+        <div className="card-3d card-3d-hover rounded-2xl p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#7A6B70] uppercase tracking-wider">
+            <span className="text-xs font-semibold text-[#7A6B70] uppercase tracking-wider">
               Today's Sales
             </span>
-            <div className="w-9 h-9 rounded-xl bg-rose-50 text-[#7A2E4D] flex items-center justify-center">
-              <IndianRupee className="w-4 h-4" />
-            </div>
+            <Icon3D icon={IndianRupee} tone="plum" size="md" />
           </div>
           <p className="text-2xl font-bold text-[#2A1F24] mt-3">
             {formatCurrency(todayRevenue, cur)}
@@ -75,49 +77,43 @@ export default function DashboardView({ db, onNavigate, onViewReceipt }) {
           </p>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 border border-[#EFE6E2] shadow-2xs">
+        <div className="card-3d card-3d-hover rounded-2xl p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#7A6B70] uppercase tracking-wider">
+            <span className="text-xs font-semibold text-[#7A6B70] uppercase tracking-wider">
               Est. Gross Profit
             </span>
-            <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
-              <TrendingUp className="w-4 h-4" />
-            </div>
+            <Icon3D icon={TrendingUp} tone="emerald" size="md" />
           </div>
           <p className="text-2xl font-bold text-[#2A1F24] mt-3">
             {formatCurrency(totalProfit, cur)}
           </p>
-          <p className="text-xs text-emerald-700 mt-1">
+          <p className="text-xs text-emerald-700 font-medium mt-1">
             Today: {formatCurrency(todayProfit, cur)}
           </p>
         </div>
 
         <div
           onClick={() => onNavigate('reorder')}
-          className="bg-white rounded-2xl p-5 border border-[#EFE6E2] shadow-2xs hover:border-amber-300 transition cursor-pointer"
+          className="card-3d card-3d-hover rounded-2xl p-5 cursor-pointer"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#7A6B70] uppercase tracking-wider">
+            <span className="text-xs font-semibold text-[#7A6B70] uppercase tracking-wider">
               Items to Reorder
             </span>
-            <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
-              <AlertTriangle className="w-4 h-4" />
-            </div>
+            <Icon3D icon={AlertTriangle} tone="amber" size="md" />
           </div>
           <p className="text-2xl font-bold text-[#2A1F24] mt-3">{lowStockItems.length}</p>
-          <p className="text-xs text-amber-700 mt-1 flex items-center gap-1">
+          <p className="text-xs text-amber-700 font-medium mt-1 flex items-center gap-1">
             Need restocking soon <ArrowRight className="w-3 h-3" />
           </p>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 border border-[#EFE6E2] shadow-2xs">
+        <div className="card-3d card-3d-hover rounded-2xl p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#7A6B70] uppercase tracking-wider">
+            <span className="text-xs font-semibold text-[#7A6B70] uppercase tracking-wider">
               Inventory Value
             </span>
-            <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center">
-              <Package className="w-4 h-4" />
-            </div>
+            <Icon3D icon={Package} tone="purple" size="md" />
           </div>
           <p className="text-2xl font-bold text-[#2A1F24] mt-3">
             {formatCurrency(totalStockValue, cur)}

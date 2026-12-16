@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { formatCurrency, getCategoryBadgeClass } from '../utils';
+import { CategoryIcon3D, CATEGORY_ICONS } from './BrandAssets';
 
 export default function BillingView({ db, onCreateSale, notify }) {
   const cur = db.storeInfo?.currency || '₹';
@@ -169,18 +170,19 @@ export default function BillingView({ db, onCreateSale, notify }) {
           </div>
         </div>
 
-        {/* Category Pills */}
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        {/* Category Pills with 3D Icons */}
+        <div className="flex gap-2 overflow-x-auto pb-1.5">
           {['All', ...db.categories].map((cat) => (
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition cursor-pointer ${
+              className={`px-3.5 py-2 rounded-2xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer ${
                 selectedCategory === cat
-                  ? 'bg-[#7A2E4D] text-white shadow-2xs'
-                  : 'bg-white text-[#5E4E54] border border-[#EFE6E2] hover:border-[#7A2E4D]/40'
+                  ? 'btn-3d-primary text-white'
+                  : 'bg-white text-[#5E4E54] border border-[#EFE4DF] hover:border-[#7A2E4D]/40 shadow-2xs'
               }`}
             >
+              <span>{cat === 'All' ? '🛍️' : CATEGORY_ICONS[cat]?.emoji || '✨'}</span>
               {cat}
             </button>
           ))}
@@ -211,18 +213,21 @@ export default function BillingView({ db, onCreateSale, notify }) {
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
-                      <span
-                        className={`text-[10px] px-2 py-0.5 rounded-full border font-medium ${getCategoryBadgeClass(
-                          item.category
-                        )}`}
-                      >
-                        {item.category}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <CategoryIcon3D category={item.category} size="sm" />
+                        <span
+                          className={`text-[10px] px-2 py-0.5 rounded-full border font-medium ${getCategoryBadgeClass(
+                            item.category
+                          )}`}
+                        >
+                          {item.category}
+                        </span>
+                      </div>
                       <span className="text-[11px] text-[#8A7A80] font-mono">
                         {item.sku}
                       </span>
                     </div>
-                    <h3 className="font-semibold text-sm text-[#2A1F24] mt-2 leading-snug">
+                    <h3 className="font-semibold text-sm text-[#2A1F24] mt-2.5 leading-snug">
                       {item.name}
                     </h3>
                   </div>

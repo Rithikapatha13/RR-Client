@@ -24,6 +24,7 @@ import KhataView from './components/KhataView';
 import SuppliersView from './components/SuppliersView';
 import SettingsView from './components/SettingsView';
 import ReceiptModal from './components/ReceiptModal';
+import { RRLogo } from './components/BrandAssets';
 
 export default function App() {
   const [db, setDb] = useState(null);
@@ -230,17 +231,17 @@ export default function App() {
   return (
     <div className="min-h-screen flex bg-[#FAF7F5] text-[#2A1F24]">
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex md:flex-col w-64 bg-white border-r border-[#EFE6E2] shrink-0 sticky top-0 h-screen">
-        <div className="px-6 py-5 border-b border-[#EFE6E2]">
-          <div className="flex items-center gap-2 text-[#7A2E4D]">
-            <Sparkles className="w-5 h-5 shrink-0" />
-            <span className="font-display text-lg font-bold tracking-tight truncate">
-              {db.storeInfo?.name || 'Fancy Store'}
+      <aside className="hidden md:flex md:flex-col w-64 bg-white/95 backdrop-blur-sm border-r border-[#EFE4DF] shrink-0 sticky top-0 h-screen shadow-xs">
+        <div className="px-5 py-5 border-b border-[#EFE4DF] flex items-center gap-3">
+          <RRLogo size="md" />
+          <div className="min-w-0">
+            <span className="font-display text-lg font-bold tracking-tight text-[#2A1F24] block truncate">
+              {db.storeInfo?.name || 'RR FASHIONS'}
             </span>
+            <p className="text-[11px] text-[#8A7A80] truncate">
+              Billing • Stock • Accounts
+            </p>
           </div>
-          <p className="text-[11px] text-[#8A7A80] mt-1">
-            Billing • Stock • Reorders • Accounts
-          </p>
         </div>
 
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
@@ -282,11 +283,11 @@ export default function App() {
 
       {/* Mobile Top Bar & Drawer */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="md:hidden bg-white border-b border-[#EFE6E2] px-4 py-3 flex items-center justify-between sticky top-0 z-30">
-          <div className="flex items-center gap-2 text-[#7A2E4D]">
-            <Sparkles className="w-4 h-4" />
-            <span className="font-display font-bold text-base">
-              {db.storeInfo?.name || 'Fancy Store'}
+        <header className="md:hidden bg-white/95 backdrop-blur-sm border-b border-[#EFE4DF] px-4 py-2.5 flex items-center justify-between sticky top-0 z-30">
+          <div className="flex items-center gap-2.5">
+            <RRLogo size="sm" />
+            <span className="font-display font-bold text-base text-[#2A1F24]">
+              {db.storeInfo?.name || 'RR FASHIONS'}
             </span>
           </div>
           <button
